@@ -1,44 +1,9 @@
-* Host - The application the user interacts with. In our project, Twiggy's web application can be a host 
-* mcp client - lives inside the host application and it sends request to mcp server (maintains a connection with the mcp server)
-* mcp server- suppose external tool eg mysql- we wanna use .. we ll have to install mysql server, Exposes tools and their schemas to MCP clients. It receives tool calls and returns results
+# MCP and Gemini
 
-# lets understand 
-suppose user asks... Where is my order?? from llm in our application, after llm decides and then host application that we'll make( it has mcp client) sends request to mcp server
-Mcp client sends it to mcp server ... it retrieves data from relevant source and sends back and llm makes it ready for human to read (human-friendly)
+The official Python MCP SDK exposes Streamable HTTP at `/mcp`. Root FastAPI lifespan starts the MCP session manager. Transport security uses an explicit configurable host allow-list. Bearer middleware checks session expiry and revocation, loads the caller profile, and binds it to a request-scoped ContextVar.
 
-important - llm can ask for which all tools do we have and can decide when query is asked, which tool to use it has tools to use and their schemas too 
+The eight tools are `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`. Their schemas come from typed signatures. All commerce operations use the same backend functions as REST. `place_order` accepts only a confirmation ID; the database operation rejects missing, expired, used, foreign, or stale confirmations and independently revalidates the cart.
 
-# see flow-
-1. User
+Chat authenticates the user, discovers tool schemas from MCP each turn, and invokes tools through Streamable HTTP using that user's bearer token. Gemini never receives direct database access. The model cannot call `place_order` to bypass chat approval. Server-owned conversation state intercepts explicit affirmative turns, records `confirmed_at` on the first, and for totals above Rs 2,000 requires a distinct second affirmative before recording `second_confirmed_at` and calling MCP. REST clients must likewise call `/api/orders/confirm` before placement.
 
-"Where is my order?"
-
-2. Host application + LLM
-
-The LLM receives the user's message and available tool descriptions.
-
-3. LLM selects a tool
-
-track_order(order_id)
-
-If the order ID is missing, it may ask the user for clarification.
-
-4. MCP client
-
-Sends the tool call and its arguments to the MCP server.
-
-5. MCP server
-
-Executes the track_order tool through our backend business logic.
-
-6. Database
-
-Provides the relevant order information.
-
-7. Result returns to the LLM
-
-The model turns the tool result into a human-friendly answer.
-
-8. User
-
-"Your order is out for delivery and should arrive in approximately 15 minutes."
+Configure `GEMINI_API_KEY` to use chat and the live intent runner. Run the API with `python -m uvicorn backend.mcp_server.server:app --host 127.0.0.1 --port 8000`.

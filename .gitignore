@@ -151,7 +151,14 @@ activemq-data/
 
 # Environments
 .env
+.env.*
+!.env.example
 .envrc
+.env.local
+frontend/.env.local
+frontend/.env.*.local
+node_modules/
+frontend/dist/
 .venv
 env/
 venv/

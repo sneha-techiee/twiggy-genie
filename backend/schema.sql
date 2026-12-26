@@ -60,7 +60,7 @@ CREATE TABLE dishes (
         CHECK (veg_type IN ('veg', 'egg', 'nonveg')),
 
     CONSTRAINT valid_spice_level
-        CHECK (spice_level BETWEEN 1 AND 5),
+        CHECK (spice_level BETWEEN 0 AND 5),
 
     CONSTRAINT valid_dish_price
         CHECK (price >= 0),
@@ -358,7 +358,9 @@ CREATE TABLE order_confirmations (
     total_amount NUMERIC(10,2) NOT NULL,
 
     expires_at TIMESTAMPTZ NOT NULL,
+    confirmed_at TIMESTAMPTZ,
     used_at TIMESTAMPTZ,
+    second_confirmed_at TIMESTAMPTZ,
 
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
 

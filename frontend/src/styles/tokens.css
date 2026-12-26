@@ -1,0 +1,39 @@
+@import url('https://fonts.googleapis.com/css2?family=Alata&family=Bitter:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Spline+Sans+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --forest: #00291a;
+  --forest-container: #163f2e;
+  --tomato: #ac331b;
+  --tomato-soft: #ffede9;
+  --canvas: #fcf9f4;
+  --surface-low: #f6f3ee;
+  --surface: #f0ede9;
+  --surface-raised: #ebe8e3;
+  --surface-highest: #e5e2dd;
+  --ink: #1c1c19;
+  --ink-soft: #414944;
+  --outline: #717973;
+  --outline-soft: #c1c8c2;
+  --success: #1b6e41;
+  --success-soft: #d3f4df;
+  --warning: #8c4f00;
+  --warning-soft: #ffe8cc;
+  --white: #fffefa;
+  --font-display: 'Bitter', Georgia, serif;
+  --font-body: 'Alata', Arial, sans-serif;
+  --font-mono: 'Spline Sans Mono', Consolas, monospace;
+  --r-sm: 6px;
+  --r: 10px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 20px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 16px;
+  --s-4: 24px;
+  --s-5: 32px;
+  --s-section: 40px;
+  --shadow-soft: 0 8px 28px rgba(0, 41, 26, .055);
+  --shadow-card: 0 2px 8px rgba(28, 28, 25, .045), 0 16px 40px rgba(28, 28, 25, .035);
+  --ease: 180ms cubic-bezier(.2, .75, .25, 1);
+}

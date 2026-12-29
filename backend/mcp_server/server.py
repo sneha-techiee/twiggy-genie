@@ -11,7 +11,7 @@ import os
 
 from backend.app.main import (app, CartItem, Place, PreviewRequest, add_item as add_api, cancel_order as cancel_api,
     get_menu as menu_api, place_order as place_api, preview_order as preview_api,
-    search_restaurants as search_api, track_order as track_api,
+    remove_item as remove_api, search_restaurants as search_api, track_order as track_api,
     user_from_token, view_cart as cart_api, db)
 
 _identity: ContextVar[dict | None] = ContextVar("mcp_user", default=None)
@@ -34,6 +34,10 @@ def get_menu(restaurant_id: str):
 @mcp.tool(description="Add a dish and quantity to the authenticated user's active cart after diet, allergen, and restaurant availability checks.")
 def add_to_cart(dish_id: str, quantity: int = 1, max_total: float | None = None):
     return add_api(CartItem(dish_id=dish_id,quantity=quantity,max_total=max_total), user=caller())
+
+@mcp.tool(description="Remove a dish from the authenticated user's active cart.")
+def remove_from_cart(dish_id: str):
+    return remove_api(dish_id,user=caller())
 
 @mcp.tool(description="View the authenticated user's active cart and server-calculated totals.")
 def view_cart():

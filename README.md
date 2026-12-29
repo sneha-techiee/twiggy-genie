@@ -22,7 +22,7 @@ Migrations are forward-only and idempotent. Migration 001 permits the source cat
 .\.venv\Scripts\python.exe -m uvicorn backend.mcp_server.server:app --host 127.0.0.1 --port 8000
 ```
 
-REST documentation is at `http://127.0.0.1:8000/docs`; MCP uses `http://127.0.0.1:8000/mcp`. All protected routes require `Authorization: Bearer <token>`. The MCP server exposes exactly eight tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`.
+REST documentation is at `http://127.0.0.1:8000/docs`; MCP uses `http://127.0.0.1:8000/mcp`. All protected routes require `Authorization: Bearer <token>`. The MCP server exposes nine tools: `search_restaurants`, `get_menu`, `add_to_cart`, `remove_from_cart`, `view_cart`, `preview_order`, `place_order`, `track_order`, and `cancel_order`.
 
 ## Order confirmation
 

@@ -441,6 +441,8 @@ def remove_item(dish_id: str,user=Depends(user_from_token)):
 
 @app.post("/api/orders/preview")
 def preview_order(body: PreviewRequest=PreviewRequest(),user=Depends(user_from_token)):
+    if not (user.get("address") or "").strip():
+        raise HTTPException(422,"Set a delivery address in your profile before creating an order preview")
     with db() as conn, conn.cursor() as cur:
         cart=current_cart(cur,user["id"],False)
         cur.execute("SELECT EXISTS(SELECT 1 FROM group_orders WHERE cart_id=%s AND status='open' AND expires_at>now())",(cart["id"] if cart else None,))
@@ -486,7 +488,7 @@ def place_order(body: Place,user=Depends(user_from_token)):
         if total>2000 and not conf["second_confirmed_at"]: raise HTTPException(409,"Second explicit confirmation is required for orders above 2000")
         items,_=validate_cart(cur,user,cart)
         cur.execute("SELECT address,delivery_lat,delivery_lng FROM users WHERE id=%s",(user["id"],)); delivery=cur.fetchone()
-        if not delivery["address"]: raise HTTPException(422,"Set a delivery address in your profile before ordering")
+        if not (delivery["address"] or "").strip(): raise HTTPException(422,"Set a delivery address in your profile before ordering")
         eta=eta_minutes(cur,cart["restaurant_id"],user)
         cur.execute("INSERT INTO orders(cart_id,user_id,restaurant_id,total_amount,delivery_address,delivery_lat,delivery_lng,estimated_delivery_minutes) VALUES(%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id,status,total_amount,created_at",(cart["id"],user["id"],cart["restaurant_id"],total,delivery["address"],delivery["delivery_lat"],delivery["delivery_lng"],eta)); order=cur.fetchone()
         cur.executemany("INSERT INTO order_items(order_id,restaurant_id,dish_id,dish_name,quantity,unit_price) VALUES(%s,%s,%s,%s,%s,%s)",[(order["id"],cart["restaurant_id"],i["dish_id"],i["name"],i["quantity"],i["unit_price"]) for i in items])

@@ -45,7 +45,14 @@ See [FEATURE_STATUS.md](FEATURE_STATUS.md) for the implemented and verified area
 
 ## Frontend
 
-The React/Vite frontend in `frontend/` integrates with the existing API; see its [setup guide](frontend/README.md) and [API integration map](frontend/integration.md). It includes login/signup, the Genie conversation, live restaurant/menu browsing, cart editing, explicit checkout approval, order tracking/cancellation, and profile preferences. Chat is currently a non-streaming JSON response. The UI reports only the tool-call count returned by the backend because tool names are not exposed by the chat endpoint.
+The React/Vite frontend in `frontend/` integrates with the existing API; see its [setup guide](frontend/README.md) and [API integration map](frontend/integration.md). It includes login/signup, the Genie conversation, live restaurant/menu browsing, cart editing, explicit checkout approval, order tracking/cancellation, and profile preferences. Chat is a non-streaming JSON response. Browser speech input/output uses Web Speech APIs when supported; Hinglish mode requests Roman-script Hinglish replies. Group orders use expiring share links, individual friend contribution tokens, and the host’s existing checkout. Time-of-day suggestions use the visitor’s local clock; weather is fetched from Open-Meteo only after the visitor chooses “Suggest for now” and grants location access.
+
+Shared group ordering requires migration 003. Apply and check it with:
+
+```powershell
+.\\.venv\\Scripts\\python.exe -m backend.apply_migration
+.\\.venv\\Scripts\\python.exe -m backend.verify_group_migration
+```
 
 For local development, start the backend as above, then in a second terminal:
 

@@ -215,6 +215,34 @@ def test_hinglish_explicit_confirmation_words():
     assert _explicit_answer("mat karo") is False
     assert _explicit_answer("haan, maybe") is None
 
+def test_unrecognized_confirmation_model_failure_fails_closed(monkeypatch):
+    from backend.app import agent
+    async def fail(*args): raise RuntimeError("model unavailable")
+    monkeypatch.setattr(agent,"_understand_answer",fail)
+    pending={"confirmation_id":"00000000-0000-0000-0000-000000000123","total":2400,"second":True,"stage":"first","user_profile":{"id":"user-a","diet":"veg","allergens":[],"default_budget":5000}}
+    convo=agent.Conversation(pending=pending)
+    result=asyncio.run(agent._confirm_pending(convo,"token","sounds good, go ahead"))
+    assert "couldn’t safely interpret" in result["reply"]
+    assert convo.pending is pending
+    assert result["tool_calls"]==0
+
+def test_history_trim_keeps_function_call_turns_complete():
+    from google.genai import types
+    from backend.app.agent import _trim_history
+    history=[]
+    for index in range(5):
+        history.extend([
+            types.Content(role="user",parts=[types.Part(text=f"turn-{index}")]),
+            types.Content(role="model",parts=[types.Part(function_call=types.FunctionCall(name="view_cart",args={}))]),
+            types.Content(role="user",parts=[types.Part(function_response=types.FunctionResponse(name="view_cart",response={"result":{}}))]),
+            types.Content(role="model",parts=[types.Part(text="done")]),
+        ])
+    trimmed=_trim_history(history)
+    assert len(trimmed)==16
+    assert trimmed[0].parts[0].text=="turn-1"
+    assert trimmed[1].parts[0].function_call.name=="view_cart"
+    assert trimmed[2].parts[0].function_response.name=="view_cart"
+
 def test_chat_request_rejects_unknown_language_mode():
     from backend.app.main import ChatRequest
     with pytest.raises(Exception): ChatRequest(message="hi",language="hinglish-ish")

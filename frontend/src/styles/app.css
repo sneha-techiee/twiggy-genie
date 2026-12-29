@@ -115,9 +115,12 @@
 .restaurant-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .restaurant-card { overflow: hidden; padding: 0; border: 1px solid rgba(113, 121, 115, .25); border-radius: var(--r-md); background: var(--white); text-align: left; transition: box-shadow var(--ease), transform var(--ease); }
 .restaurant-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-card); }
-.restaurant-art { display: flex; height: 75px; align-items: center; justify-content: space-between; overflow: hidden; padding: 12px 15px; color: var(--forest); background: #e8eee8; }
-.restaurant-card:nth-child(3n + 2) .restaurant-art { background: #f0e5dc; color: #71321e; }
-.restaurant-card:nth-child(3n) .restaurant-art { background: #e9e5d7; color: #4e4d28; }
+.restaurant-art { position: relative; display: flex; height: 132px; align-items: flex-start; justify-content: space-between; overflow: hidden; padding: 12px 15px; color: white; background: #e8eee8; }
+.restaurant-art::after { position:absolute; inset:0; content:""; background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.42)); pointer-events:none; }
+.restaurant-art img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.restaurant-art > span { position:relative; z-index:1; }
+.restaurant-card:nth-child(3n + 2) .restaurant-art { background: #f0e5dc; color: white; }
+.restaurant-card:nth-child(3n) .restaurant-art { background: #e9e5d7; color: white; }
 .restaurant-art-mark { display: grid; width: 41px; height: 41px; place-items: center; border: 1px solid currentColor; border-radius: 50%; font-family: var(--font-display); font-size: 20px; opacity: .75; }
 .restaurant-index { font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; opacity: .7; }
 .restaurant-card-body { padding: 11px 12px 12px; }

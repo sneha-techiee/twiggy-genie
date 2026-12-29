@@ -12,6 +12,14 @@ const SUGGESTIONS = [
   { title: 'Comfort, please', prompt: 'I want a comforting vegetarian meal for dinner.' },
   { title: 'Jain friendly', prompt: 'Show me Jain-friendly food near me under my usual budget.' },
 ];
+const FOOD_PHOTOS = [
+  'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=960&q=82',
+  'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=960&q=82',
+  'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=960&q=82',
+  'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=960&q=82',
+  'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=960&q=82',
+  'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=960&q=82',
+];
 
 function ChatBubble({ entry, onSpeak }) {
   return <article className={`chat-message chat-${entry.role}`}>
@@ -42,7 +50,7 @@ export function GeniePage() {
   const [mobileCart, setMobileCart] = useState(false);
   const [exploreBusy, setExploreBusy] = useState(false);
   const [showExplore, setShowExplore] = useState(false);
-  const [language,setLanguage]=useState('en'); const [listening,setListening]=useState(false); const [weatherBusy,setWeatherBusy]=useState(false);
+  const [language,setLanguage]=useState('auto'); const [listening,setListening]=useState(false); const [weatherBusy,setWeatherBusy]=useState(false);
   const speechRef=useRef(null);
   const chatEnd = useRef(null);
 
@@ -110,11 +118,11 @@ export function GeniePage() {
         {messages.length <= 1 && <div className="suggestion-block"><div className="eyebrow">A FEW WAYS TO BEGIN</div><div className="suggestion-list">{SUGGESTIONS.map((item) => <button key={item.title} className="suggestion-card" onClick={() => send(item.prompt)} disabled={sending}><span className="suggestion-spark">✳</span><span><strong>{item.title}</strong><small>{item.prompt}</small></span><ArrowUp size={15} /></button>)}</div></div>}
       </div>
       {retryMessage && <div className="chat-retry-row"><span>The last message didn?t reach the backend.</span><button disabled={sending} onClick={() => send(retryMessage)}>Try again</button></div>}
-      <div className="genie-tools"><button onClick={()=>setLanguage(x=>x==='en'?'hinglish':'en')} className="mode-button">{language==='en'?'English':'Hinglish'}</button><button onClick={listen} className={`mode-button ${listening?'is-listening':''}`} aria-label="Speak your order"><Mic size={14}/>{listening?'Listening…':'Speak'}</button><button onClick={suggestWeather} className="mode-button" disabled={weatherBusy||sending}><CloudSun size={14}/>{weatherBusy?'Checking…':'Suggest for now'}</button></div>
+      <div className="genie-tools"><button onClick={()=>setLanguage(x=>x==='auto'?'en':x==='en'?'hinglish':'auto')} className="mode-button" title="Choose how Genie replies">{language==='auto'?'Reply: Auto':language==='en'?'Reply: English':'Reply: Hinglish'}</button><button onClick={listen} className={`mode-button ${listening?'is-listening':''}`} aria-label="Speak your order"><Mic size={14}/>{listening?'Listening…':'Speak'}</button><button onClick={suggestWeather} className="mode-button" disabled={weatherBusy||sending}><CloudSun size={14}/>{weatherBusy?'Checking…':'Suggest for now'}</button></div>
       <form className="composer" onSubmit={(event) => { event.preventDefault(); send(); }}><label className="sr-only" htmlFor="genie-message">Ask the Genie</label><textarea id="genie-message" value={draft} onChange={(event) => setDraft(event.target.value)} placeholder="Tell me what you’re in the mood for…" rows="1" maxLength="4000" onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); send(); } }} /><button className="send-button" type="submit" disabled={sending || !draft.trim()} aria-label="Send message">{sending ? <span className="send-spinner" /> : <ArrowUp size={18} />}</button><span className="composer-note">Enter to send · Shift + Enter for a new line</span></form>
       <section className="discovery-section"><div className="discovery-heading"><div><span className="eyebrow">GOOD THINGS NEARBY</span><h2>From your neighbourhood</h2></div><button className="text-action" onClick={() => { setShowExplore((value) => !value); if (!showExplore) loadRestaurants(); }}>{showExplore ? 'Hide places' : 'Explore places'} <ArrowUp size={14} /></button></div>
         {showExplore && <div className="explore-content"><form className="restaurant-search" onSubmit={(event) => { event.preventDefault(); loadRestaurants(query); }}><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Try a cuisine, like South Indian" aria-label="Filter by cuisine" /><button disabled={exploreBusy}>{exploreBusy ? 'Looking…' : 'Search'}</button></form>
-          {exploreBusy ? <div className="explore-loading"><span className="loader-dot" /> Checking restaurants near {profile?.city}…</div> : restaurants.length ? <div className="restaurant-grid">{restaurants.slice(0, 6).map((restaurant) => <RestaurantCard key={restaurant.id} restaurant={restaurant} onSelect={async (selected) => { try { setMenu(await api.menu(selected.id)); } catch (cause) { setError(cause.message); } }} />)}</div> : <EmptyState icon={ChefHat} title="No matching places came back." detail="Try another cuisine or check your saved city." />}
+          {exploreBusy ? <div className="explore-loading"><span className="loader-dot" /> Checking restaurants near {profile?.city}…</div> : restaurants.length ? <div className="restaurant-grid">{restaurants.slice(0, 6).map((restaurant, index) => <RestaurantCard key={restaurant.id} restaurant={restaurant} photo={FOOD_PHOTOS[index % FOOD_PHOTOS.length]} onSelect={async (selected) => { try { setMenu(await api.menu(selected.id)); } catch (cause) { setError(cause.message); } }} />)}</div> : <EmptyState icon={ChefHat} title="No matching places came back." detail="Try another cuisine or check your saved city." />}
         </div>}
       </section>
       <div className="conversation-foot"><span><span className="online-dot" /> CONNECTED TO YOUR TASTE</span><button className="foot-group" onClick={startGroup}><Users size={13}/> Start a group order</button></div>

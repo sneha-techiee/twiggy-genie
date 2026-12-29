@@ -1,9 +1,9 @@
 import { ArrowUpRight, Clock3, MapPin, Star } from 'lucide-react';
 import { StatusPill } from './Layout.jsx';
 
-export function RestaurantCard({ restaurant, onSelect }) {
+export function RestaurantCard({ restaurant, onSelect, photo }) {
   return <button className="restaurant-card" onClick={() => onSelect(restaurant)}>
-    <div className="restaurant-art"><span className="restaurant-art-mark">{(restaurant.cuisine || 'F').slice(0, 1).toUpperCase()}</span><span className="restaurant-index">{restaurant.price_band ? '₹'.repeat(restaurant.price_band) : 'LOCAL TABLE'}</span></div>
+    <div className="restaurant-art">{photo && <img src={photo} alt={`Food inspiration for ${restaurant.cuisine || 'this restaurant'}`} loading="lazy" onError={(event) => { event.currentTarget.hidden = true; }} />}<span className="restaurant-art-mark">{(restaurant.cuisine || 'F').slice(0, 1).toUpperCase()}</span><span className="restaurant-index">{restaurant.price_band ? '₹'.repeat(restaurant.price_band) : 'LOCAL TABLE'}</span></div>
     <div className="restaurant-card-body"><div className="restaurant-card-top"><div><h3>{restaurant.name}</h3><p>{restaurant.cuisine || 'Restaurant'} <span>·</span> {restaurant.city}</p></div><ArrowUpRight size={17} /></div>
       <div className="restaurant-meta">{restaurant.rating != null && <span><Star size={13} fill="currentColor" /> {Number(restaurant.rating).toFixed(1)}</span>}{restaurant.eta_minutes != null && <span><Clock3 size={13} /> {restaurant.eta_minutes} min</span>}<StatusPill tone={restaurant.is_open ? 'success' : 'warning'}>{restaurant.is_open ? 'Open now' : 'Closed'}</StatusPill></div>
     </div>

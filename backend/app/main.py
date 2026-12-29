@@ -119,7 +119,7 @@ class ChatRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     message: str = Field(min_length=1,max_length=4000)
     conversation_id: UUID | None = None
-    language: Literal["en", "hinglish"] = "en"
+    language: Literal["auto", "en", "hinglish"] = "auto"
 
 class GroupCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
